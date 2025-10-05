@@ -1,0 +1,61 @@
+# Mistral-7B-Instruct-v0.3 quantization config
+model:
+  name: mistralai/Mistral-7B-Instruct-v0.3
+  short: mistral-7b
+  hf_revision: main
+  trust_remote_code: false
+
+calibration:
+  dataset: wikitext
+  subset: wikitext-2-raw-v1
+  split: train
+  n_samples: 128
+  seq_len: 2048
+  seed: 1729
+
+quantize:
+  gptq:
+    bits: 4
+    group_size: 128
+    desc_act: true
+    sym: true
+    damp_percent: 0.01
+  awq:
+    bits: 4
+    group_size: 128
+    zero_point: true
+    version: gemm
+  bnb:
+    schemes:
+      - load_in_8bit
+      - load_in_4bit
+    bnb_4bit_quant_type: nf4
+    bnb_4bit_use_double_quant: true
+    bnb_4bit_compute_dtype: bfloat16
+
+serve:
+  vllm:
+    dtype: auto
+    max_model_len: 4096
+    gpu_memory_utilization: 0.90
+    enforce_eager: false
+    max_num_seqs: 64
+
+eval:
+  perplexity_dataset: wikitext
+  perplexity_subset: wikitext-2-raw-v1
+  lm_eval_tasks:
+    - mmlu
+    - hellaswag
+    - humaneval
+  num_fewshot:
+    mmlu: 5
+    hellaswag: 10
+    humaneval: 0
+
+benchmark:
+  prompt_lens: [128, 512, 2048]
+  gen_lens: [128, 256]
+  concurrencies: [1, 4, 16]
+  warmup: 3
+  iters: 30
