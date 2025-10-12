@@ -1,0 +1,49 @@
+services:
+  toolkit:
+    build: .
+    image: llm-quantization-toolkit:latest
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ./results:/workspace/results
+      - ./configs:/workspace/configs
+      - hf-cache:/root/.cache/huggingface
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - NVIDIA_VISIBLE_DEVICES=all
+    stdin_open: true
+    tty: true
+
+  vllm:
+    image: vllm/vllm-openai:v0.6.6
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./results/quantized:/models
+      - hf-cache:/root/.cache/huggingface
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    # default command: serve a GPTQ model; override with `docker compose run vllm ...`
+    command: >
+      --model /models/llama3-8b/gptq
+      --quantization gptq_marlin
+      --port 8000
+      --max-model-len 4096
+      --gpu-memory-utilization 0.90
+
+volumes:
+  hf-cache:
