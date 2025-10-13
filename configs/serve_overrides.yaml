@@ -1,0 +1,27 @@
+# Optional per-scheme overrides for vLLM. Read from CLI when provided.
+gptq:
+  enforce_eager: false
+  gpu_memory_utilization: 0.85
+  notes: gptq_marlin kernel preferred on Ampere+; falls back to gptq otherwise
+
+awq:
+  enforce_eager: false
+  gpu_memory_utilization: 0.85
+  notes: awq_marlin kernel preferred; AWQ has slightly less memory headroom
+
+bnb-8bit:
+  enforce_eager: true
+  gpu_memory_utilization: 0.95
+  notes: |
+    bitsandbytes path in vLLM 0.6 requires --enforce-eager;
+    capture-graph mode is incompatible.
+
+bnb-4bit:
+  enforce_eager: true
+  gpu_memory_utilization: 0.95
+  notes: see bnb-8bit; same constraint.
+
+fp16:
+  enforce_eager: false
+  gpu_memory_utilization: 0.90
+  notes: baseline reference run
