@@ -1,0 +1,19 @@
+{
+  "model_short": "llama3-8b",
+  "scheme": "gptq",
+  "model_path": "results/quantized/llama3-8b/gptq",
+  "perplexity": {
+    "perplexity": 6.611,
+    "nll_per_token": 1.889,
+    "tokens": 287325,
+    "windows": 141
+  },
+  "lm_eval": {
+    "results": {
+      "mmlu":      { "acc,none": 0.674, "acc_stderr,none": 0.005 },
+      "hellaswag": { "acc_norm,none": 0.815, "acc_norm_stderr,none": 0.004 },
+      "humaneval": { "pass@1,none": 0.598 }
+    },
+    "n_fewshot": { "mmlu": 5, "hellaswag": 10, "humaneval": 0 }
+  }
+}

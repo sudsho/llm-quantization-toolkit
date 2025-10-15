@@ -1,0 +1,28 @@
+{
+  "model_short": "llama3-8b",
+  "scheme": "gptq",
+  "base_url": "http://127.0.0.1:8000",
+  "served_name": "llama3-8b",
+  "points": [
+    {
+      "prompt_len": 128, "gen_len": 128, "concurrency": 1, "n_iters": 30,
+      "latency_ms": { "mean": 13.1, "p50": 12.4, "p90": 16.8, "p99": 19.2 },
+      "throughput_tok_per_s": 8124.3, "errors": 0
+    },
+    {
+      "prompt_len": 512, "gen_len": 128, "concurrency": 1, "n_iters": 30,
+      "latency_ms": { "mean": 15.2, "p50": 14.6, "p90": 18.0, "p99": 19.8 },
+      "throughput_tok_per_s": 7820.1, "errors": 0
+    },
+    {
+      "prompt_len": 512, "gen_len": 128, "concurrency": 16, "n_iters": 10,
+      "latency_ms": { "mean": 78.4, "p50": 73.1, "p90": 110.4, "p99": 142.6 },
+      "throughput_tok_per_s": 26410.7, "errors": 0
+    },
+    {
+      "prompt_len": 2048, "gen_len": 256, "concurrency": 4, "n_iters": 10,
+      "latency_ms": { "mean": 102.8, "p50": 96.4, "p90": 134.2, "p99": 168.5 },
+      "throughput_tok_per_s": 19840.5, "errors": 0
+    }
+  ]
+}
