@@ -1,0 +1,23 @@
+{
+  "model_short": "llama3-8b",
+  "scheme": "bnb-4bit",
+  "base_url": "http://127.0.0.1:8000",
+  "served_name": "llama3-8b",
+  "points": [
+    {
+      "prompt_len": 128, "gen_len": 128, "concurrency": 1, "n_iters": 30,
+      "latency_ms": { "mean": 16.0, "p50": 15.4, "p90": 19.2, "p99": 21.7 },
+      "throughput_tok_per_s": 6810.0, "errors": 0
+    },
+    {
+      "prompt_len": 512, "gen_len": 128, "concurrency": 1, "n_iters": 30,
+      "latency_ms": { "mean": 18.1, "p50": 17.4, "p90": 21.8, "p99": 24.2 },
+      "throughput_tok_per_s": 6440.0, "errors": 0
+    },
+    {
+      "prompt_len": 512, "gen_len": 128, "concurrency": 16, "n_iters": 10,
+      "latency_ms": { "mean": 96.4, "p50": 90.1, "p90": 132.0, "p99": 168.4 },
+      "throughput_tok_per_s": 21640.0, "errors": 0
+    }
+  ]
+}
