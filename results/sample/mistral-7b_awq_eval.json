@@ -1,0 +1,19 @@
+{
+  "model_short": "mistral-7b",
+  "scheme": "awq",
+  "model_path": "results/quantized/mistral-7b/awq",
+  "perplexity": {
+    "perplexity": 5.948,
+    "nll_per_token": 1.783,
+    "tokens": 287325,
+    "windows": 141
+  },
+  "lm_eval": {
+    "results": {
+      "mmlu":      { "acc,none": 0.604 },
+      "hellaswag": { "acc_norm,none": 0.811 },
+      "humaneval": { "pass@1,none": 0.402 }
+    },
+    "n_fewshot": { "mmlu": 5, "hellaswag": 10, "humaneval": 0 }
+  }
+}
