@@ -1,0 +1,19 @@
+{
+  "model_short": "llama3-8b",
+  "scheme": "awq",
+  "model_path": "results/quantized/llama3-8b/awq",
+  "perplexity": {
+    "perplexity": 6.553,
+    "nll_per_token": 1.880,
+    "tokens": 287325,
+    "windows": 141
+  },
+  "lm_eval": {
+    "results": {
+      "mmlu":      { "acc,none": 0.676 },
+      "hellaswag": { "acc_norm,none": 0.817 },
+      "humaneval": { "pass@1,none": 0.600 }
+    },
+    "n_fewshot": { "mmlu": 5, "hellaswag": 10, "humaneval": 0 }
+  }
+}

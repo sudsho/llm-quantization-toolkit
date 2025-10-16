@@ -1,0 +1,19 @@
+{
+  "model_short": "qwen2-7b",
+  "scheme": "gptq",
+  "model_path": "results/quantized/qwen2-7b/gptq",
+  "perplexity": {
+    "perplexity": 7.024,
+    "nll_per_token": 1.949,
+    "tokens": 287325,
+    "windows": 141
+  },
+  "lm_eval": {
+    "results": {
+      "mmlu":      { "acc,none": 0.713 },
+      "hellaswag": { "acc_norm,none": 0.802 },
+      "humaneval": { "pass@1,none": 0.652 }
+    },
+    "n_fewshot": { "mmlu": 5, "hellaswag": 10, "humaneval": 0 }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "model_short": "llama3-8b",
+  "scheme": "bnb-4bit",
+  "model_path": "meta-llama/Llama-3.2-8B-Instruct",
+  "perplexity": {
+    "perplexity": 6.918,
+    "nll_per_token": 1.934,
+    "tokens": 287325,
+    "windows": 141
+  },
+  "lm_eval": {
+    "results": {
+      "mmlu":      { "acc,none": 0.661 },
+      "hellaswag": { "acc_norm,none": 0.804 },
+      "humaneval": { "pass@1,none": 0.578 }
+    },
+    "n_fewshot": { "mmlu": 5, "hellaswag": 10, "humaneval": 0 }
+  }
+}
