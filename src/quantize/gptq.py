@@ -62,11 +62,14 @@ class GPTQQuantizer:
             model_name, quantize_config=qconf, torch_dtype=torch.float16, device_map="auto"
         )
 
+        # Free up the bf16 weights as soon as the model is loaded into the
+        # quantizer; reduces peak memory by a few GB on 70B-class models.
         if torch.cuda.is_available():
+            torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
 
         t0 = time.perf_counter()
-        log.info("running GPTQ on %d examples", len(examples))
+        log.info("running GPTQ on %d examples (bs=1, triton=off)", len(examples))
         model.quantize(examples, batch_size=1, use_triton=False)
         elapsed = time.perf_counter() - t0
         log.info("GPTQ pass done in %.1fs", elapsed)

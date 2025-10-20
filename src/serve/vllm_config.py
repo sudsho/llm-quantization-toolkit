@@ -24,6 +24,27 @@ def vllm_quantization_flag(scheme: str) -> str | None:
     raise ValueError(f"unknown scheme for vllm: {scheme}")
 
 
+def load_serve_overrides(path: str) -> dict:
+    """Read configs/serve_overrides.yaml and return the raw dict."""
+    import yaml
+    with open(path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must be a mapping at the top level")
+    return data
+
+
+def merge_overrides(serve_cfg: dict, overrides: dict, scheme: str) -> dict:
+    """Apply scheme-specific overrides on top of a base serve_cfg."""
+    out = dict(serve_cfg)
+    sc = overrides.get(scheme, {}) or {}
+    for k, v in sc.items():
+        if k == "notes":
+            continue
+        out[k] = v
+    return out
+
+
 def build_vllm_args(
     model_path: str,
     scheme: str,
