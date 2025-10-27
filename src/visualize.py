@@ -19,6 +19,30 @@ log = get_logger(__name__)
 
 SCHEMES = ["fp16", "gptq", "awq", "bnb-8bit", "bnb-4bit"]
 
+# headline metric key per lm-eval task (the harness has changed these names
+# across versions; we just probe for the first one that exists)
+_HEADLINE_KEYS = ("acc,none", "acc_norm,none", "pass@1,none", "acc")
+_HEADLINE_TASKS = ("mmlu", "hellaswag", "humaneval")
+
+
+def _headline_metric(task_results: dict[str, Any]) -> float | None:
+    for k in _HEADLINE_KEYS:
+        if k in task_results:
+            return task_results[k]
+    return None
+
+
+def _bench_headline_row(bench: dict[str, Any]) -> dict[str, float] | None:
+    """Return the c=1, p=512, g=128 point as a flat row, or None if absent."""
+    for pt in bench.get("points", []):
+        if pt["concurrency"] == 1 and pt["prompt_len"] == 512 and pt["gen_len"] == 128:
+            return {
+                "lat_p50_ms": pt["latency_ms"]["p50"],
+                "lat_p99_ms": pt["latency_ms"]["p99"],
+                "throughput_tps": pt["throughput_tok_per_s"],
+            }
+    return None
+
 
 def collect_runs(root: Path | None = None) -> list[dict[str, Any]]:
     """Walk results/runs/<model>/<scheme>/<stamp>/ and merge eval+bench."""
@@ -46,24 +70,16 @@ def collect_runs(root: Path | None = None) -> list[dict[str, Any]]:
             if ev.exists():
                 d = load_json(ev)
                 row["perplexity"] = (d.get("perplexity") or {}).get("perplexity")
-                # accuracy: pull mmlu/hellaswag/humaneval headline metrics if present
                 lme = (d.get("lm_eval") or {}).get("results") or {}
-                for task in ("mmlu", "hellaswag", "humaneval"):
+                for task in _HEADLINE_TASKS:
                     if task in lme:
-                        # the harness puts headline in different keys per task
-                        for key in ("acc,none", "acc_norm,none", "pass@1,none", "acc"):
-                            if key in lme[task]:
-                                row[task] = lme[task][key]
-                                break
+                        v = _headline_metric(lme[task])
+                        if v is not None:
+                            row[task] = v
             if bn.exists():
-                d = load_json(bn)
-                # take c=1, p=512, g=128 as the headline cell when present
-                for pt in d.get("points", []):
-                    if pt["concurrency"] == 1 and pt["prompt_len"] == 512 and pt["gen_len"] == 128:
-                        row["lat_p50_ms"] = pt["latency_ms"]["p50"]
-                        row["lat_p99_ms"] = pt["latency_ms"]["p99"]
-                        row["throughput_tps"] = pt["throughput_tok_per_s"]
-                        break
+                head = _bench_headline_row(load_json(bn))
+                if head is not None:
+                    row.update(head)
             rows.append(row)
     return rows
 
