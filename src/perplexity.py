@@ -17,6 +17,23 @@ from .utils import get_logger
 log = get_logger(__name__)
 
 
+def _chunk_nll(model: Any, chunk: torch.Tensor) -> tuple[float, int]:
+    """Sum cross-entropy over next-token positions of one chunk.
+
+    Returns (sum_nll, n_predicted_tokens). The first token has no preceding
+    context to predict from, so we drop it from the labels (standard shift).
+    """
+    logits = model(chunk).logits
+    shift_logits = logits[:, :-1, :].contiguous()
+    shift_labels = chunk[:, 1:].contiguous()
+    loss = F.cross_entropy(
+        shift_logits.view(-1, shift_logits.size(-1)),
+        shift_labels.view(-1),
+        reduction="sum",
+    )
+    return float(loss), int(shift_labels.numel())
+
+
 @torch.no_grad()
 def wikitext_perplexity(
     model: Any,
@@ -53,17 +70,9 @@ def wikitext_perplexity(
         chunk = input_ids[:, begin:end]
         if chunk.size(1) < 2:
             break
-        logits = model(chunk).logits
-        # shift for next-token prediction
-        shift_logits = logits[:, :-1, :].contiguous()
-        shift_labels = chunk[:, 1:].contiguous()
-        loss = F.cross_entropy(
-            shift_logits.view(-1, shift_logits.size(-1)),
-            shift_labels.view(-1),
-            reduction="sum",
-        )
-        nll_total += float(loss)
-        n_tokens += int(shift_labels.numel())
+        sum_nll, n_pred = _chunk_nll(model, chunk)
+        nll_total += sum_nll
+        n_tokens += n_pred
         windows += 1
         if max_windows and windows >= max_windows:
             break
