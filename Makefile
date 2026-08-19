@@ -1,7 +1,12 @@
-.PHONY: install test lint quantize serve bench eval clean
+.PHONY: install test lint smoke quantize serve bench eval clean
 
 install:
 	pip install -r requirements.txt
+
+# Tiny-CPU offline smoke: runs the INT8 quantization core on a toy layer.
+# No GPU, no model download, no bitsandbytes / auto-gptq.
+smoke:
+	python scripts/smoke.py
 
 test:
 	pytest -q tests/

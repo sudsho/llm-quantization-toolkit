@@ -7,6 +7,62 @@ via **vLLM**, and evaluate them on a unified suite (**wikitext perplexity** +
 **latency p50/p99**, **throughput**, and **peak GPU memory**, then collapse it
 all into a single results matrix.
 
+## Quick start (tiny-CPU smoke, no GPU/download)
+
+The headline INT4 LLM numbers below need a GPU, real model weights, and
+bitsandbytes / auto-gptq. To exercise the quantization core with none of that,
+run the offline smoke. It builds a from-scratch toy linear layer and a tiny
+transformer FFN block, runs the INT8 quant-dequant primitives (symmetric /
+asymmetric, per-tensor / per-channel), a calibration pass that collects
+activation ranges, and checks that the quantized output stays close to fp32 and
+the packed weights are smaller.
+
+```bash
+python scripts/smoke.py     # or: make smoke
+```
+
+Real output on CPU (torch 2.5.1, no GPU, no download):
+
+```
+llm-quantization-toolkit :: tiny-CPU offline smoke
+torch 2.5.1+cu121  device=cpu  (no GPU / no download)
+
+1. INT8 quant-dequant primitives (per-tensor vs per-channel)
+------------------------------------------------------------
+per-tensor  symmetric  MAE : 0.260623
+per-tensor  asymmetric MAE : 0.229365
+per-channel symmetric  MAE : 0.009773
+per-channel is 26.7x more accurate than per-tensor
+packed int8 : 8448 B  vs  fp32 : 32768 B  (3.88x smaller)
+
+2. Calibration pass + QuantizedLinear (tiny transformer FFN)
+------------------------------------------------------------
+calibrated on 24 batches of shape (16, 32)
+fc1 act range : [1 zp] scale=0.03039
+fp32 vs INT8 FFN output MAE : 0.030829  (rel 1.43%)
+FFN weights packed : 4480 B  vs fp32 : 16384 B  (3.66x smaller)
+
+3. MinMaxObserver accumulates ranges across a calibration stream
+----------------------------------------------------------------
+observed range over 50 batches : [-11.607, 11.744]
+fitted scale=0.09157 zero_point=-1
+int8 grid covers [-11.630, 11.721]  (within one step, scale=0.0916)
+
+SMOKE OK: INT8 quant-dequant, per-channel calibration, and packing all verified on CPU.
+```
+
+Run the unit tests (also CPU-only, no download):
+
+```bash
+pytest -q tests/
+# 80 passed
+```
+
+The INT8 core lives in [`src/quantize/int8.py`](src/quantize/int8.py) (primitives,
+`MinMaxObserver`, `QuantizedLinear`). The GPTQ / AWQ / bitsandbytes wrappers in
+`src/quantize/` are the real-model path and **need a GPU plus real weights** to
+produce the accuracy / latency matrix below.
+
 ## Why
 
 Production inference budgets keep shrinking and context windows keep growing.
